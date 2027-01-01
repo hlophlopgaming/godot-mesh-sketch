@@ -57,7 +57,7 @@ static func icon(title, color = "#ff9d32"):
 		% [paths[0], paths[1], color, color]
 	)
 	var img = Image.new()
-	img.load_svg_from_string(svg, EditorInterface.get_editor_scale())
+	img.load_svg_from_string(svg, 0.78 * EditorInterface.get_editor_scale())
 	return ImageTexture.create_from_image(img)
 
 
@@ -67,28 +67,31 @@ static func button(title, accent, tip, callback):
 	b.tooltip_text = title + "\n" + tip
 	b.accessibility_name = title
 	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	b.custom_minimum_size = Vector2(39, 36) * EditorInterface.get_editor_scale()
+	b.custom_minimum_size = Vector2(32, 30) * EditorInterface.get_editor_scale()
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.pressed.connect(callback)
-	for state in ["normal", "hover", "pressed", "hover_pressed"]:
+	style_button(b, accent)
+	return b
+
+
+static func style_button(b, accent):
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
 		var style = StyleBoxFlat.new()
 		style.bg_color = (
-			Color("404044") if state == "normal" else Color("58595e") if state == "hover" else Color("345f89")
+			Color("404044") if state in ["normal", "disabled"] else Color("58595e") if state == "hover" else Color("345f89")
 		)
 		style.set_corner_radius_all(2)
-		style.content_margin_left = 4
-		style.content_margin_right = 4
+		style.set_content_margin_all(2)
 		style.border_width_top = 2
 		style.border_color = Color(accent).darkened(0.24)
 		b.add_theme_stylebox_override(state, style)
-	return b
 
 
 static func slider_for(box: SpinBox, title: String, accent: Color) -> HSlider:
 	var slider = HSlider.new()
 	slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	slider.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	slider.custom_minimum_size.x = 52 * EditorInterface.get_editor_scale()
+	slider.custom_minimum_size.x = 40 * EditorInterface.get_editor_scale()
 	slider.scrollable = false
 	slider.accessibility_name = title
 	slider.tooltip_text = title

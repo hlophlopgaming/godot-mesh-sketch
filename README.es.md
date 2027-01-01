@@ -4,7 +4,7 @@
 
 Crea niveles en el editor de Godot 4.8. Elige una de las 13 formas por su miniatura, ajusta las dimensiones con los deslizadores y edita vértices, aristas y caras en la vista 3D.
 
-[**Descargar el complemento**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-1.0.0.zip) · [Vídeo · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
+[**Descargar el complemento**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.1/MeshSketch-1.0.1.zip) · [Vídeo · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
 
 [![Galería de formas y pedestal escalonado en Godot](docs/preview.jpg)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)
 

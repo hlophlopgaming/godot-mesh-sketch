@@ -95,6 +95,7 @@ var status = Label.new()
 var info = Label.new()
 var buttons = {}
 var actions = GridContainer.new()
+var modifiers = VBoxContainer.new()
 var settings = VBoxContainer.new()
 var gallery = GridContainer.new()
 var asset = EditorResourcePicker.new()
@@ -167,12 +168,12 @@ func _slider(parent, box, title, value, low, high, inc, edit = false):
 	var row = _row(parent)
 	var label = Label.new()
 	label.text = title
-	label.custom_minimum_size.x = 104 * EditorInterface.get_editor_scale()
+	label.custom_minimum_size.x = 80 * EditorInterface.get_editor_scale()
 	label.add_theme_font_size_override("font_size", roundi(13 * EditorInterface.get_editor_scale()))
 	row.add_child(label)
 	_spin(row, box, "", value, low, high, inc)
 	box.size_flags_horizontal = SIZE_SHRINK_END
-	box.custom_minimum_size.x = 88 * EditorInterface.get_editor_scale()
+	box.custom_minimum_size.x = 80 * EditorInterface.get_editor_scale()
 	box.accessibility_name = title
 	var slider = UI.slider_for(box, title, ORANGE if edit else BLUE)
 	row.add_child(slider)
@@ -192,17 +193,23 @@ func _setup_shapes():
 	header.add_child(mesh_title)
 	mesh_count.add_theme_font_size_override("font_size", roundi(12 * EditorInterface.get_editor_scale()))
 	header.add_child(mesh_count)
+	settings.add_theme_constant_override("separation", 2)
+	gallery.add_theme_constant_override("h_separation", 2)
+	gallery.add_theme_constant_override("v_separation", 2)
 	gallery.columns = 3
 	settings.add_child(gallery)
 	var group_buttons = ButtonGroup.new()
 	for kind in S.NAMES:
 		var tile = Button.new()
-		tile.text = kind
-		tile.icon = S.thumbnail(kind, EditorInterface.get_editor_scale())
-		tile.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		tile.vertical_icon_alignment = VERTICAL_ALIGNMENT_TOP
+		tile.text = "Poly" if kind == "Poly Shape" else kind
+		tile.tooltip_text = kind
+		tile.accessibility_name = kind
+		tile.icon = S.thumbnail(kind, 0.52 * EditorInterface.get_editor_scale())
+		UI.style_button(tile, ORANGE)
+		tile.add_theme_constant_override("h_separation", 2)
+		tile.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT
 		tile.size_flags_horizontal = SIZE_EXPAND_FILL
-		tile.add_theme_font_size_override("font_size", roundi(12 * EditorInterface.get_editor_scale()))
+		tile.add_theme_font_size_override("font_size", roundi(11 * EditorInterface.get_editor_scale()))
 		tile.toggle_mode = true
 		tile.button_group = group_buttons
 		tile.pressed.connect(_place.bind(gallery.get_child_count()))
@@ -210,6 +217,7 @@ func _setup_shapes():
 	asset_row = _row(settings)
 	var asset_label = Label.new()
 	asset_label.text = "Scene / Mesh"
+	asset_label.add_theme_font_size_override("font_size", roundi(12 * EditorInterface.get_editor_scale()))
 	asset_row.add_child(asset_label)
 	asset.base_type = "PackedScene,Mesh"
 	asset.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -217,10 +225,15 @@ func _setup_shapes():
 	asset_row.add_child(asset)
 	var place = Button.new()
 	place.text = "Place"
+	place.hide()
 	place.tooltip_text = "Place the selected scene or mesh in the 3D viewport."
 	place.pressed.connect(_place_asset)
 	asset_row.add_child(place)
-	asset.resource_changed.connect(func(_res): _place_asset())
+	asset.resource_changed.connect(
+		func(resource):
+			place.visible = resource != null
+			_place_asset()
+	)
 	settings.add_child(shape_notice)
 	for title in ["Width X", "Height Y", "Depth Z"]:
 		var input = _slider(settings, SpinBox.new(), title, 2, 0.01, 48, 0.01, true)
@@ -250,7 +263,8 @@ func _configure(kind, dimensions, params):
 	gallery.visible = placing
 	asset_row.visible = placing
 	finish.visible = poly and placing
-	mesh_title.text = "New Shape   ·   " + kind if placing else "Edit Shape   ·   " + kind
+	mesh_title.get_parent().visible = not placing
+	mesh_title.text = "Edit Shape   ·   " + kind
 	mesh_count.text = "" if placing else "%d faces" % data.f.size()
 	shape_notice.hide()
 	for i in 3:
@@ -399,7 +413,7 @@ func _grid(grid, list, accent):
 
 func setup():
 	auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
-	add_theme_constant_override("separation", 5)
+	add_theme_constant_override("separation", 3)
 	var bg = ButtonGroup.new()
 	for i in 4:
 		var b = UI.button(MODES[i], "#ff9f30", HELP[i], set_mode.bind(i))
@@ -435,7 +449,7 @@ func setup():
 	_setup_shapes()
 	_group("Selection").name = "SelectionLabel"
 	_grid(GridContainer.new(), ["All", "Clear", "Invert", "Grow", "Shrink", "Loop", "Ring"], "#54bbff")
-	_group("Geometry")
+	_group("Geometry").name = "GeometryLabel"
 	_grid(
 		actions,
 		[
@@ -477,10 +491,16 @@ func setup():
 	snap.select(4)
 	snap.item_selected.connect(func(i): step = [0.0, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0][i])
 	controls.add_child(snap)
-	_slider(self, amount, "Offset, m", 0.5, -48, 48, 0.05)
-	_slider(self, angle, "Turn, °", 45, -360, 360, 1)
-	_slider(self, ratio, "Size, %", 25, 1, 500, 1)
-	_slider(self, group, "Group", 1, 1, 64, 1)
+	for option in [snap, direction]:
+		option.fit_to_longest_item = false
+		option.clip_text = true
+		option.size_flags_horizontal = SIZE_EXPAND_FILL
+	add_child(modifiers)
+	modifiers.add_theme_constant_override("separation", 2)
+	_slider(modifiers, amount, "Offset, m", 0.5, -48, 48, 0.05)
+	_slider(modifiers, angle, "Turn, °", 45, -360, 360, 1)
+	_slider(modifiers, ratio, "Size, %", 25, 1, 500, 1)
+	_slider(modifiers, group, "Group", 1, 1, 64, 1)
 	for pair in [
 		[amount, "Move and extrusion distance in meters"],
 		[ratio, "Scale, inset and bevel as a percentage"],
@@ -554,14 +574,17 @@ func setup():
 	export_dialog.filters = PackedStringArray(["*.obj ; Wavefront OBJ"])
 	export_dialog.file_selected.connect(_export)
 	add_child(export_dialog)
+	get_parent().resized.connect(_layout)
 	resized.connect(_layout)
 	set_mode(0)
 
 
 func _layout():
+	var width = minf(size.x, get_parent().size.x) / EditorInterface.get_editor_scale()
+	gallery.columns = clampi(int(width / 78), 3, 6)
 	for grid in get_children():
 		if grid is GridContainer:
-			grid.columns = 2 if text_mode else clampi(int(size.x / (42 * EditorInterface.get_editor_scale())), 4, 8)
+			grid.columns = 2 if text_mode else clampi(int(width / 34), 4, 8)
 	for title in buttons:
 		var b = buttons[title]
 		b.text = title if text_mode else ""
@@ -631,17 +654,22 @@ func refresh():
 		target = null
 		selection = []
 		data = {}
-	boolean_menu.visible = mode == 0
+	get_node("GeometryLabel").visible = not placing
+	actions.visible = not placing
+	modifiers.visible = not placing
+	direction.visible = not placing
+	boolean_menu.visible = mode == 0 and not placing
 	boolean_menu.disabled = extra.size() != 1 or pending
-	info.text = (
-		MODES[mode]
-		+ "   ·   "
-		+ (
-			str(selection.size()) + " / " + str(_all().size())
-			if mode and data
-			else (str(1 + extra.size()) + " selected" if data else "Select a shape")
-		)
-	)
+	if placing:
+		info.text = "New Shape   ·   " + edit_kind
+		if edit_kind == "Custom" and asset.edited_resource:
+			info.text = asset.edited_resource.resource_path.get_file()
+	elif mode and data:
+		info.text = "%s   ·   %d / %d" % [MODES[mode], selection.size(), _all().size()]
+	elif data:
+		info.text = "Object   ·   %d" % (1 + extra.size())
+	else:
+		info.text = MODES[mode]
 	for title in buttons:
 		buttons[title].disabled = not data and title not in ["New Shape", "Poly Shape", "UV Editor"]
 	buttons["Convert CSG"].disabled = not (is_instance_valid(target) and target is CSGPrimitive3D)
@@ -725,7 +753,6 @@ func _place_asset():
 	for tile in gallery.get_children():
 		tile.set_pressed_no_signal(false)
 	_configure("Custom", _size(), {})
-	mesh_title.text = resource.resource_path.get_file()
 	status.text = "Click to place the origin. Esc cancels."
 	refresh()
 
@@ -779,7 +806,7 @@ func _place(i):
 	status.text = (
 		"Click to add points. Enter closes. Backspace removes the last point."
 		if poly
-		else "Click to place. Or drag the base, release, then click to set height."
+		else "Click to place, or drag the base and click to set height."
 	)
 	refresh()
 
