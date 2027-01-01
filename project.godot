@@ -1,0 +1,10 @@
+config_version=5
+
+[application]
+config/name="MeshSketch"
+
+[editor_plugins]
+enabled=PackedStringArray("res://addons/mesh_sketch/plugin.cfg")
+
+[rendering]
+renderer/rendering_method="gl_compatibility"

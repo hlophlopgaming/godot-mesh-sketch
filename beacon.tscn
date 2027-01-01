@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.145, 0.195, 0.28, 1)
+
+[sub_resource type="StandardMaterial3D" id="Light"]
+albedo_color = Color(0.12, 0.75, 0.98, 1)
+emission_enabled = true
+emission = Color(0.04, 0.52, 0.83, 1)
+
+[sub_resource type="CylinderMesh" id="Base"]
+material = SubResource("Steel")
+top_radius = 0.18
+bottom_radius = 0.31
+height = 0.18
+radial_segments = 8
+
+[sub_resource type="CylinderMesh" id="Shard"]
+material = SubResource("Light")
+top_radius = 0.0
+bottom_radius = 0.26
+height = 0.5
+radial_segments = 5
+
+[node name="Beacon" type="Node3D"]
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.09, 0)
+mesh = SubResource("Base")
+
+[node name="Crown" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.96, 0)
+mesh = SubResource("Shard")
+
+[node name="Tip" type="MeshInstance3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -1, 0, 0, 0, -1, 0, 0.46, 0)
+mesh = SubResource("Shard")
