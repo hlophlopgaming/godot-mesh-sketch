@@ -86,6 +86,7 @@ var axis = Vector3.ZERO
 var start_shift = false
 var anchor = Vector3.ZERO
 var extent = Vector3.ONE
+var scene_button = Button.new()
 var boolean_menu = MenuButton.new()
 var pending = false
 var placing = false
@@ -195,6 +196,11 @@ func _setup_shapes():
 	header.add_child(mesh_title)
 	mesh_count.add_theme_font_size_override("font_size", roundi(12 * EditorInterface.get_editor_scale()))
 	header.add_child(mesh_count)
+	var inspect = Button.new()
+	inspect.text = "Inspect"
+	inspect.tooltip_text = "Edit the selected node in the Godot Inspector."
+	inspect.pressed.connect(func(): _inspect(target))
+	header.add_child(inspect)
 	settings.add_theme_constant_override("separation", 2)
 	gallery.add_theme_constant_override("h_separation", 2)
 	gallery.add_theme_constant_override("v_separation", 2)
@@ -257,6 +263,10 @@ func _setup_shapes():
 	settings.visibility_changed.connect(_cancel_preview)
 
 
+func field_default(kind, key):
+	return 3 if kind == "Prism" and key == "sides" else FIELDS[key][1]
+
+
 func _configure(kind, dimensions, params):
 	adjusting = true
 	edit_kind = kind
@@ -266,7 +276,7 @@ func _configure(kind, dimensions, params):
 	asset_row.visible = placing
 	finish.visible = poly and placing
 	mesh_title.get_parent().visible = not placing
-	mesh_title.text = "Edit Shape   ·   " + kind
+	mesh_title.text = kind
 	mesh_count.text = "" if placing else "%d faces" % data.f.size()
 	shape_notice.hide()
 	for i in 3:
@@ -283,7 +293,7 @@ func _configure(kind, dimensions, params):
 		var field = fields[key]
 		field.get_parent().visible = key in keys
 		if key in keys:
-			field.value = params.get(key, 3 if kind == "Prism" and key == "sides" else FIELDS[key][1])
+			field.value = params.get(key, field_default(kind, key))
 	smooth.visible = "smooth" in keys
 	smooth.set_pressed_no_signal(params.get("smooth", kind in ["Sphere", "Torus"]))
 	settings.show()
@@ -428,6 +438,10 @@ func setup():
 	info.size_flags_horizontal = SIZE_EXPAND_FILL
 	info.clip_text = true
 	top.add_child(info)
+	scene_button.text = "Place Scene"
+	scene_button.tooltip_text = "Pick a scene and click in 3D. If it is missing from search, drag it onto New Shape → Scene / Mesh."
+	scene_button.pressed.connect(func(): EditorInterface.popup_quick_open(_pick_scene, [&"PackedScene"]))
+	top.add_child(scene_button)
 	boolean_menu.text = "Boolean"
 	boolean_menu.tooltip_text = "Ctrl + click a second shape. The result uses the palette color."
 	for label in ["Union   ∪", "Intersect   ∩", "Subtract   −"]:
@@ -594,6 +608,23 @@ func _layout():
 		b.icon_alignment = HORIZONTAL_ALIGNMENT_LEFT if text_mode else HORIZONTAL_ALIGNMENT_CENTER
 
 
+func is_local_shape(node) -> bool:
+	return (
+		is_instance_valid(node)
+		and node is MeshInstance3D
+		and node.is_inside_tree()
+		and is_instance_valid(surface)
+		and surface.is_ancestor_of(node)
+		and node.owner == EditorInterface.get_edited_scene_root()
+		and not node.scene_file_path
+		and not node.get_script()
+		and not node.get_child_count()
+		and node.mesh
+		and node.mesh.has_meta(P.KEY)
+		and not P.read(node).is_empty()
+	)
+
+
 func choose_from_tree():
 	if not visible or placing or pending or not is_instance_valid(surface):
 		return
@@ -608,7 +639,13 @@ func choose_from_tree():
 		or node.scene_file_path
 		or node.get_child_count()
 	):
+		if target:
+			reset()
 		return
+	focus_shape(node)
+
+
+func focus_shape(node):
 	var geometry = P.read(node)
 	if not geometry:
 		return
@@ -673,7 +710,9 @@ func refresh():
 		for box in [amount, angle, ratio, group]:
 			box.get_parent().visible = not placing
 	direction.visible = not placing
-	boolean_menu.visible = mode == 0 and not placing
+	if is_instance_valid(scene_button):
+		scene_button.visible = mode == 0 and not placing and not extra
+	boolean_menu.visible = mode == 0 and not placing and not extra.is_empty()
 	boolean_menu.disabled = extra.size() != 1 or pending
 	if placing:
 		info.text = "New Shape   ·   " + edit_kind
@@ -750,6 +789,27 @@ func _items(i):
 			return [i]
 
 
+func _inspect(node):
+	if not is_instance_valid(node) or not node.is_inside_tree():
+		return
+	var selected = EditorInterface.get_selection()
+	selected.clear()
+	selected.add_node(node)
+	EditorInterface.edit_node(node)
+	var inspector = EditorInterface.get_dock_by_name("Inspector")
+	if inspector:
+		inspector.make_visible()
+
+
+func _pick_scene(path: String):
+	if path.is_empty() or not is_instance_valid(surface):
+		return
+	var scene = load(path)
+	if scene is PackedScene:
+		asset.edited_resource = scene
+		asset.resource_changed.emit(scene)
+
+
 func _place_asset():
 	var resource = asset.edited_resource
 	if (
@@ -796,14 +856,12 @@ func _insert_asset(at):
 				shape_notice.show()
 				return
 	var space = node.transform
-	space.origin = surface.to_local(at)
+	space.origin = at if node.top_level else surface.to_local(at)
 	history.create_action("Place " + str(node.name), UndoRedo.MERGE_DISABLE, surface)
 	_attach(node, surface, space)
 	history.commit_action()
 	reset()
-	var selected = EditorInterface.get_selection()
-	selected.clear()
-	selected.add_node(node)
+	_inspect(node)
 	status.text = "Placed " + str(node.name) + "   ·   Ctrl+Z to undo"
 
 
@@ -1531,7 +1589,7 @@ func input3d(view, event):
 					drag = "base"
 		return click
 	if not down:
-		return click
+		return click and (mode != 0 or not hover.is_empty())
 	start = cursor
 	start_shift = event.shift_pressed
 	delta = Vector3.ZERO
@@ -1546,6 +1604,7 @@ func input3d(view, event):
 			drag = "box"
 		elif not mode:
 			reset()
+			return false
 		refresh()
 		return true
 	if mode == 0 and event.ctrl_pressed and target and target != hover.node:

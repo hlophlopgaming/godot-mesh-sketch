@@ -2,6 +2,7 @@
 extends EditorPlugin
 
 var model = preload("modeler.gd").new()
+var shape_inspector = preload("shape_inspector.gd").new()
 var dock := EditorDock.new()
 var toolbar := Button.new()
 var notice := Label.new()
@@ -25,6 +26,8 @@ func _enter_tree() -> void:
 	model.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(model)
 	model.setup()
+	shape_inspector.model = model
+	add_inspector_plugin(shape_inspector)
 	model.changed.connect(update_overlays)
 	var viewport := EditorInterface.get_editor_viewport_3d(0).get_parent()
 	viewport.add_child(model.bar)
@@ -70,6 +73,8 @@ func _forward_3d_force_draw_over_viewport(canvas: Control) -> void:
 
 
 func _exit_tree() -> void:
+	if is_instance_valid(shape_inspector):
+		remove_inspector_plugin(shape_inspector)
 	model._cancel_preview()
 	model.bar.queue_free()
 	remove_control_from_container(CONTAINER_SPATIAL_EDITOR_MENU, toolbar)
