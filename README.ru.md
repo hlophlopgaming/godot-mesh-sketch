@@ -2,13 +2,22 @@
 
 [English](README.md) · **Русский** · [Français](README.fr.md) · [Español](README.es.md)
 
-Создавайте уровни прямо в редакторе Godot 4.8. Выберите одну из 13 фигур по миниатюре, настройте размеры ползунками и редактируйте вершины, рёбра и грани в окне 3D.
+Собирайте уровни в Godot 4.8. Добавляйте свои 3D-сцены в **Maps** и настраивайте каждый экземпляр в инспекторе.
 
-[**Скачать плагин**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.1.0/MeshSketch-1.1.0.zip) · [Видео · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
+[**Скачать плагин**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-1.2.0.zip) · [Свои кнопки · MP4](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Scene-Buttons.mp4) · [Этажи и лестницы · MP4](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Stacking.mp4) · [MIT](LICENSE)
 
-[![Галерея фигур и ступенчатый постамент в Godot](docs/preview.jpg)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)
+Распакуйте ZIP в корень проекта и включите **MeshSketch** в **Настройки проекта → Плагины**. Откройте сцену с корнем **Node3D**. Для повтора видео откройте [playground.tscn](playground.tscn) в проекте из репозитория.
 
-1. Распакуйте ZIP в корень проекта. Включите **MeshSketch** в **Настройки проекта → Плагины**. Чтобы повторить пример из видео, откройте `project.godot` и `demo.tscn` из репозитория.
-2. В сцене с корневым узлом **Node3D** нажмите **MeshSketch → New Shape → Cylinder** и щёлкните по сетке. Настройте высоту **Height** и число сторон **Sides**. Нажмите **Inspect** или выберите фигуру в дереве сцены, чтобы менять размеры и параметры в инспекторе Godot.
-3. В режиме **Face** выберите верхнюю грань. Нажмите **Inset**, затем **Extrude**. Повторите для следующей ступени.
-4. В режиме **Object** нажмите **Place Scene**, выберите 3D-сцену, например `beacon.tscn`, и щёлкните в окне 3D. В инспекторе откроются свойства экземпляра из его собственного скрипта. Связь с исходной сценой сохранится. Сцену или меш также можно перетащить в **New Shape → Scene / Mesh**.
+## Свои кнопки
+
+Нажмите **Maps → + Scene Button**. Выберите `beacon.tscn`, задайте название, иконку `beacon.svg` и комментарий при наведении. Нажмите **Add**, затем **Beacon** и щёлкните по платформе. Измените **Lift** в инспекторе. Карандаш позволяет изменить или убрать кнопку. Размещённые экземпляры сохраняют связь со сценой. Кнопки проекта хранятся в `mesh_sketch.cfg`.
+
+[![Свои кнопки](docs/scene-buttons.gif)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Scene-Buttons.mp4)
+
+## Этажи и лестницы
+
+Выберите **Room** и щёлкните по поверхности. Щёлкните по комнате для второго этажа. Удерживайте **Shift** для работы внутри. Наведите **Stairs** или **Ramp** на край блока для подгонки высоты. **Ctrl** выбирает плоскость основания. **Esc** отменяет действие.
+
+[![Этажи и лестницы](docs/stacking.gif)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Stacking.mp4)
+
+В **MeshSketch → New Shape** выберите одну из 13 фигур. Настройте размеры ползунками, отредактируйте вершины, рёбра или грани и назначьте материал или текстуру. [Видео · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)

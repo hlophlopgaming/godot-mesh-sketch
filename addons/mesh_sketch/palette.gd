@@ -20,7 +20,10 @@ const ICONS = {
 	"All": [CUBE, TOP + FRONT],
 	"Clear": ["M3 3H23V23H3Z", "M7 7L19 19M19 7L7 19"],
 	"Extrude":
-	["M3 12L13 7L23 12V19L13 24L3 19ZM3 12L13 17L23 12M13 17V24", "M6 10V5L13 2L20 5V10L13 14ZM6 5L13 9L20 5M13 9V14"],
+	[
+		"M3 12L13 7L23 12V19L13 24L3 19ZM3 12L13 17L23 12M13 17V24",
+		"M6 10V5L13 2L20 5V10L13 14ZM6 5L13 9L20 5M13 9V14"
+	],
 	"Inset": ["M3 4H23V22H3ZM3 4L23 22M3 22L23 4", "M8 8H18V18H8Z"],
 	"Delete": [CUBE, "M4 6L22 22M4 22L22 6"],
 	"Split": [CUBE, "M8 5L18 10V21M3 13L13 18L23 13"],
@@ -104,3 +107,10 @@ static func slider_for(box: SpinBox, title: String, accent: Color) -> HSlider:
 	slider.add_theme_stylebox_override("grabber_area_highlight", fill)
 	box.share(slider)
 	return slider
+
+
+static func add_map_slider(box: SpinBox):
+	var slider = slider_for(box, box.prefix, Color("64ead6"))
+	box.get_parent().add_child(slider)
+	box.visibility_changed.connect(func(): slider.visible = box.visible)
+	slider.visible = box.visible

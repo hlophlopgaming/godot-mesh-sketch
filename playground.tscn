@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://nfspdpu2usja"]
+
+[sub_resource type="StandardMaterial3D" id="Steel"]
+albedo_color = Color(0.17, 0.29, 0.41, 1)
+
+[node name="Playground" type="Node3D"]
+
+[node name="Platform" type="CSGBox3D" parent="."]
+position = Vector3(0, 0.5, 0)
+size = Vector3(7, 1, 7)
+use_collision = true
+material = SubResource("Steel")

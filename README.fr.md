@@ -2,13 +2,22 @@
 
 [English](README.md) · [Русский](README.ru.md) · **Français** · [Español](README.es.md)
 
-Créez vos niveaux dans Godot 4.8. Choisissez une forme parmi 13 vignettes, ajustez ses dimensions avec les curseurs et modifiez les sommets, les arêtes et les faces dans la vue 3D.
+Créez des niveaux dans Godot 4.8. Ajoutez vos scènes 3D à **Maps** et réglez chaque instance dans l’inspecteur.
 
-[**Télécharger le module**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.1.0/MeshSketch-1.1.0.zip) · [Vidéo · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
+[**Télécharger le module**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-1.2.0.zip) · [Boutons de scène · MP4](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Scene-Buttons.mp4) · [Étages et escaliers · MP4](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Stacking.mp4) · [MIT](LICENSE)
 
-[![Galerie de formes et socle à gradins dans Godot](docs/preview.jpg)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)
+Décompressez le ZIP à la racine du projet et activez **MeshSketch** dans **Paramètres du projet → Extensions**. Ouvrez une scène avec une racine **Node3D**. Pour suivre les vidéos, ouvrez [playground.tscn](playground.tscn) dans le projet du dépôt.
 
-1. Décompressez le ZIP à la racine du projet. Activez **MeshSketch** dans **Paramètres du projet → Extensions**. Pour suivre la vidéo, ouvrez `project.godot` puis `demo.tscn` dans le dépôt.
-2. Dans une scène dont la racine est un **Node3D**, cliquez sur **MeshSketch → New Shape → Cylinder**, puis sur la grille. Réglez la hauteur **Height** et le nombre de côtés **Sides**. Cliquez sur **Inspect** ou sélectionnez la forme dans l’arbre de la scène pour modifier ses dimensions et ses paramètres dans l’inspecteur de Godot.
-3. En mode **Face**, sélectionnez la face supérieure. Cliquez sur **Inset**, puis sur **Extrude**. Répétez ces opérations pour ajouter un gradin.
-4. En mode **Object**, cliquez sur **Place Scene**, choisissez une scène 3D comme `beacon.tscn`, puis cliquez dans la vue 3D. Modifiez les propriétés exportées de l’instance dans l’inspecteur. La scène reste liée à son fichier source. Vous pouvez aussi déposer une scène ou un maillage dans **New Shape → Scene / Mesh**.
+## Boutons de scène
+
+Cliquez sur **Maps → + Scene Button**. Choisissez `beacon.tscn`, un nom, l’icône `beacon.svg` et un commentaire au survol. Cliquez sur **Add**, puis sur **Beacon** et sur la plateforme. Modifiez **Lift** dans l’inspecteur. Le crayon permet de modifier ou de supprimer le bouton. Les instances restent liées à la scène. Partagez `mesh_sketch.cfg` avec votre équipe.
+
+[![Boutons de scène](docs/scene-buttons.gif)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Scene-Buttons.mp4)
+
+## Étages et escaliers
+
+Choisissez **Room** et cliquez sur une surface, puis sur la pièce pour ajouter un étage. Maintenez **Maj** pour travailler à l’intérieur. Visez le bord d’un bloc avec **Stairs** ou **Ramp** pour ajuster la hauteur. **Ctrl** utilise le plan de base. **Échap** annule l’action.
+
+[![Étages et escaliers](docs/stacking.gif)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.2.0/MeshSketch-Stacking.mp4)
+
+Dans **MeshSketch → New Shape**, choisissez une des 13 formes. Réglez les dimensions avec les curseurs, modifiez les sommets, les arêtes ou les faces et appliquez un matériau ou une texture. [Vidéo · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)

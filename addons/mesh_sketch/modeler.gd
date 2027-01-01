@@ -4,6 +4,7 @@ extends VBoxContainer
 const P = preload("res://addons/mesh_sketch/poly.gd")
 const S = preload("res://addons/mesh_sketch/shapes.gd")
 const UI = preload("res://addons/mesh_sketch/palette.gd")
+const Geo = preload("res://addons/mesh_sketch/geometry.gd")
 const MODES = ["Object", "Vertex", "Edge", "Face"]
 const HELP = ["Object • G for elements", "Vertex • H for edges", "Edge • H for faces", "Face • Shift + drag to extrude"]
 const ORANGE = Color("ff9927")
@@ -505,7 +506,10 @@ func setup():
 	for v in [0.0, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0]:
 		snap.add_item("Free" if v == 0 else str(v) + " m")
 	snap.select(4)
-	snap.item_selected.connect(func(i): step = [0.0, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0][i])
+	snap.item_selected.connect(
+		func(i):
+			step = [0.0, 0.05, 0.1, 0.25, 0.5, 1.0, 2.0][i]
+	)
 	controls.add_child(snap)
 	for option in [snap, direction]:
 		option.fit_to_longest_item = false
@@ -526,13 +530,19 @@ func setup():
 		[snap, "Grid spacing"]
 	]:
 		pair[0].tooltip_text = pair[1]
-	_group("Material  /  Vertex Colors")
 	var row = _row(self)
+	var label = Label.new()
+	label.text = "Material"
+	label.size_flags_horizontal = SIZE_EXPAND_FILL
+	row.add_child(label)
+	row = _row(self)
 	color.color = Color("9fa9b6")
 	color.edit_alpha = false
 	color.custom_minimum_size.x = 54
 	row.add_child(color)
-	texture.base_type = "Texture2D"
+	texture.base_type = "Material,Texture2D"
+	texture.tooltip_text = "Drop a material or texture. Clear it to paint with color only."
+	texture.resource_selected.connect(func(res, _inspect): EditorInterface.edit_resource(res))
 	texture.size_flags_horizontal = SIZE_EXPAND_FILL
 	row.add_child(texture)
 	var paint = Button.new()
@@ -832,8 +842,7 @@ func _place_asset():
 	refresh()
 
 
-func _insert_asset(at):
-	var source = asset.edited_resource
+func _insert_asset(at, source = asset.edited_resource):
 	var node
 	if source is PackedScene and source.can_instantiate():
 		node = source.instantiate(PackedScene.GEN_EDIT_STATE_INSTANCE)
@@ -846,7 +855,7 @@ func _insert_asset(at):
 			node.free()
 		shape_notice.text = "Choose a mesh or a scene with a Node3D root."
 		shape_notice.show()
-		return
+		return shape_notice.text
 	var root = EditorInterface.get_edited_scene_root()
 	if root.scene_file_path:
 		for child in [node] + node.find_children("*", "Node", true, false):
@@ -854,15 +863,18 @@ func _insert_asset(at):
 				node.free()
 				shape_notice.text = "A scene cannot contain itself."
 				shape_notice.show()
-				return
+				return shape_notice.text
 	var space = node.transform
-	space.origin = at if node.top_level else surface.to_local(at)
+	if source is Mesh:
+		at.y -= source.get_aabb().position.y
+	space.origin = at if node.top_level else root.to_local(at)
 	history.create_action("Place " + str(node.name), UndoRedo.MERGE_DISABLE, surface)
-	_attach(node, surface, space)
+	_attach(node, root, space)
 	history.commit_action()
 	reset()
 	_inspect(node)
 	status.text = "Placed " + str(node.name) + "   ·   Ctrl+Z to undo"
+	return ""
 
 
 func _place(i):
@@ -903,12 +915,14 @@ func _finish():
 
 
 func _create(d, at):
+	if d and texture.edited_resource:
+		for face in d.f:
+			face.tex = texture.edited_resource
 	var m = P.mesh(d)
 	if not _valid(m):
 		return
 	history.create_action("New " + edit_kind, UndoRedo.MERGE_DISABLE, surface)
-	var local = surface.global_transform.affine_inverse() * Transform3D(Basis.IDENTITY, at)
-	target = _add(m, surface, local, edit_kind.replace(" ", ""))
+	target = _add(m, surface, surface.global_transform.affine_inverse() * Transform3D(Basis.IDENTITY, at), edit_kind.replace(" ", ""))
 	data = d
 	history.commit_action()
 	set_mode(0)
@@ -1305,7 +1319,7 @@ func _draw_uv():
 		var f = data.f[i]
 		var line = PackedVector2Array()
 		var preview = PackedVector2Array()
-		for p in P.project(data, f):
+		for p in P.texture_uv(data, f):
 			preview.append(origin + (_uv_transform() * p) * Vector2(32, -32))
 			line.append(origin + (f.get("uv", Transform2D.IDENTITY) * p) * Vector2(32, -32))
 		line.append(line[0])
@@ -1561,19 +1575,14 @@ func input3d(view, event):
 		target = null
 		data = {}
 		selection = []
-	hover = P.hit(surface, origin, ray)
 	if placing:
-		point = Plane(Vector3.UP, 0).intersects_ray(origin, ray)
 		if contour:
 			point = Plane(Vector3.UP, contour[0].y).intersects_ray(origin, ray)
-		elif (
-			hover
-			and not event.ctrl_pressed
-			and (point == null or origin.distance_to(hover.point) < origin.distance_to(point))
-		):
-			point = hover.point
+			if point != null:
+				point = point.snapped(Vector3(step, 0, step))
+		else:
+			point = Geo.placement(surface, origin, ray, step, event.ctrl_pressed).get("point")
 		if point != null:
-			point = point.snapped(Vector3(step, 0, step))
 			if down:
 				if edit_kind == "Custom":
 					_insert_asset(point)
@@ -1588,6 +1597,7 @@ func input3d(view, event):
 					extent = _size()
 					drag = "base"
 		return click
+	hover = P.hit(surface, origin, ray)
 	if not down:
 		return click and (mode != 0 or not hover.is_empty())
 	start = cursor

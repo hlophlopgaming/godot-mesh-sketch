@@ -1,6 +1,7 @@
 @tool
 extends RefCounted
 
+const Geo = preload("res://addons/mesh_sketch/geometry.gd")
 const KEY := &"mesh_sketch_polygons"
 
 
@@ -29,7 +30,7 @@ static func box(size: Vector3, color: Color) -> Dictionary:
 	var lookup = {}
 	for n in [Vector3.UP, Vector3.DOWN, Vector3.RIGHT, Vector3.LEFT, Vector3.BACK, Vector3.FORWARD]:
 		var ids = []
-		for p in corners(AABB(-size / 2, size), n):
+		for p in Geo.corners(AABB(-size / 2, size), n):
 			ids.append(shared(d, p, lookup))
 		if n.dot(Vector3.ONE) < 0:
 			ids.reverse()
@@ -40,13 +41,20 @@ static func box(size: Vector3, color: Color) -> Dictionary:
 static func read(node) -> Dictionary:
 	if node is MeshInstance3D:
 		return node.mesh.get_meta(KEY, {}) if node.mesh else {}
-	var color = node.material.albedo_color if node.material is StandardMaterial3D else Color.WHITE
+	var mat = node.material
+	var color = mat.albedo_color if mat is StandardMaterial3D else Color.WHITE
+	var d
 	if node is CSGBox3D:
-		return box(node.size, color)
-	var result = node.get_meshes()
-	if result.size() < 2 or not result[1]:
-		return {}
-	return from_mesh(result[1], color)
+		d = box(node.size, color)
+	else:
+		var result = node.get_meshes()
+		if result.size() < 2 or not result[1]:
+			return {}
+		d = from_mesh(result[1], color)
+	if d and mat is BaseMaterial3D and mat.albedo_texture:
+		for face in d.f:
+			face.tex = mat
+	return d
 
 
 static func from_mesh(source: Mesh, color: Color) -> Dictionary:
@@ -88,6 +96,25 @@ static func project(d, face) -> PackedVector2Array:
 	return out
 
 
+# Keep the original projection for PNG-only drafts. Materials use upright,
+# square pixels at one repeat per metre of width.
+static func texture_uv(d, face) -> PackedVector2Array:
+	var points = project(d, face)
+	var mat = face.get("tex")
+	if mat is BaseMaterial3D and mat.albedo_texture:
+		var image = mat.albedo_texture
+		var scale = Vector2(1.0, -float(image.get_width()) / image.get_height())
+		var rect = Rect2(points[0], Vector2.ZERO)
+		for pt in points:
+			rect = rect.expand(pt)
+		var start = Vector2(rect.position.x, rect.end.y)
+		if mat.get_meta("fit_face", false) and rect.has_area():
+			scale = Vector2(1.0, -1.0) / rect.size
+		for i in points.size():
+			points[i] = (points[i] - start) * scale
+	return points
+
+
 static func triangles(d, face) -> Array:
 	var tri = Geometry2D.triangulate_polygon(project(d, face))
 	var out = []
@@ -115,14 +142,17 @@ static func mesh(d) -> ArrayMesh:
 	for tex in groups:
 		var st = SurfaceTool.new()
 		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-		var mat = StandardMaterial3D.new()
-		mat.vertex_color_use_as_albedo = true
-		mat.roughness = 0.87
-		mat.albedo_texture = tex
-		st.set_material(mat)
+		if tex is Material:
+			st.set_material(tex)
+		else:
+			var mat = StandardMaterial3D.new()
+			mat.vertex_color_use_as_albedo = true
+			mat.roughness = 0.87
+			mat.albedo_texture = tex
+			st.set_material(mat)
 		for face in groups[tex]:
 			var n = normal(d, face.i)
-			var uv = project(d, face)
+			var uv = texture_uv(d, face)
 			var tris = triangles(d, face)
 			if tris.size() != face.i.size() - 2 or n == Vector3.ZERO:
 				return null
@@ -133,6 +163,8 @@ static func mesh(d) -> ArrayMesh:
 					st.set_color(face.get("color", Color.WHITE) * d.get("paint", {}).get(i, Color.WHITE))
 					st.set_normal(normals.get(Vector2i(i, face.get("smooth", 0)), n).normalized())
 					st.add_vertex(d.v[i])
+		if tex is BaseMaterial3D and tex.normal_enabled:
+			st.generate_tangents()
 		st.index()
 		st.commit(m)
 	m.set_meta(KEY, d)
@@ -468,13 +500,3 @@ static func pull_edges(d, selected, offset):
 		add(d, [b, a, moved[a], moved[b]], face)
 		out.append(edge(moved[a], moved[b]))
 	return out
-
-
-static func corners(box: AABB, normal: Vector3) -> PackedVector3Array:
-	var axis := normal.abs().max_axis_index()
-	var center := box.get_center() + normal * box.size / 2.0
-	var u := Vector3.ZERO
-	var v := Vector3.ZERO
-	u[(axis + 1) % 3] = box.size[(axis + 1) % 3] / 2
-	v[(axis + 2) % 3] = box.size[(axis + 2) % 3] / 2
-	return PackedVector3Array([center - u - v, center + u - v, center + u + v, center - u + v])
