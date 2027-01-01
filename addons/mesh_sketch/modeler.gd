@@ -95,6 +95,8 @@ var status = Label.new()
 var info = Label.new()
 var buttons = {}
 var actions = GridContainer.new()
+var selection_label: Label
+var geometry_label: Label
 var modifiers = VBoxContainer.new()
 var settings = VBoxContainer.new()
 var gallery = GridContainer.new()
@@ -447,9 +449,9 @@ func setup():
 	)
 	add_child(settings)
 	_setup_shapes()
-	_group("Selection").name = "SelectionLabel"
+	selection_label = _group("Selection")
 	_grid(GridContainer.new(), ["All", "Clear", "Invert", "Grow", "Shrink", "Loop", "Ring"], "#54bbff")
-	_group("Geometry").name = "GeometryLabel"
+	geometry_label = _group("Geometry")
 	_grid(
 		actions,
 		[
@@ -626,7 +628,6 @@ func reset():
 func set_mode(i):
 	_cancel_preview()
 	mode = i
-	get_node("SelectionLabel").visible = i > 0
 	if i:
 		last_mode = i
 	selection = []
@@ -654,9 +655,23 @@ func refresh():
 		target = null
 		selection = []
 		data = {}
-	get_node("GeometryLabel").visible = not placing
+	# Godot keeps the old dock on script reload without running setup() again.
+	if not is_instance_valid(geometry_label) or not is_instance_valid(selection_label):
+		for child in get_children():
+			if child is Label and child.text == "Geometry":
+				geometry_label = child
+			elif child is Label and child.text == "Selection":
+				selection_label = child
+	if is_instance_valid(selection_label):
+		selection_label.visible = mode > 0
+	if is_instance_valid(geometry_label):
+		geometry_label.visible = not placing
 	actions.visible = not placing
-	modifiers.visible = not placing
+	if is_instance_valid(modifiers):
+		modifiers.visible = not placing
+	else:
+		for box in [amount, angle, ratio, group]:
+			box.get_parent().visible = not placing
 	direction.visible = not placing
 	boolean_menu.visible = mode == 0 and not placing
 	boolean_menu.disabled = extra.size() != 1 or pending

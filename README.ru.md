@@ -4,7 +4,7 @@
 
 Создавайте уровни прямо в редакторе Godot 4.8. Выберите одну из 13 фигур по миниатюре, настройте размеры ползунками и редактируйте вершины, рёбра и грани в окне 3D.
 
-[**Скачать плагин**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.1/MeshSketch-1.0.1.zip) · [Видео · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
+[**Скачать плагин**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.2/MeshSketch-1.0.2.zip) · [Видео · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
 
 [![Галерея фигур и ступенчатый постамент в Godot](docs/preview.jpg)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)
 

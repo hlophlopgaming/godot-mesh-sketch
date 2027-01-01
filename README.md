@@ -4,7 +4,7 @@
 
 Build a level in the Godot 4.8 editor. Pick from 13 shape thumbnails, adjust dimensions with sliders, then edit vertices, edges and faces in the 3D viewport.
 
-[**Download the plugin**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.1/MeshSketch-1.0.1.zip) · [Demo video · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
+[**Download the plugin**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.2/MeshSketch-1.0.2.zip) · [Demo video · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
 
 [![Shape gallery and a stepped pedestal in the Godot editor](docs/preview.jpg)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)
 

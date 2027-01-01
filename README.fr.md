@@ -4,7 +4,7 @@
 
 Créez vos niveaux dans Godot 4.8. Choisissez une forme parmi 13 vignettes, ajustez ses dimensions avec les curseurs et modifiez les sommets, les arêtes et les faces dans la vue 3D.
 
-[**Télécharger le module**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.1/MeshSketch-1.0.1.zip) · [Vidéo · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
+[**Télécharger le module**](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.2/MeshSketch-1.0.2.zip) · [Vidéo · 35 s](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4) · [MIT](LICENSE)
 
 [![Galerie de formes et socle à gradins dans Godot](docs/preview.jpg)](https://github.com/hlophlopgaming/godot-mesh-sketch/releases/download/v1.0.0/MeshSketch-demo.mp4)
 
